@@ -119,6 +119,44 @@ Only variance past the tolerance is.
 **Opening finished goods are valued at ₹22 a packet.** The problem gives 50 packets but
 no rate. ₹22 is roughly their material cost. It affects no number in the results table.
 
+The sales half matches too: Retailer A's invoice is ₹7,500 + ₹187.50 CGST + ₹187.50 SGST
+= ₹7,875, leaving ₹3,875 after the ₹4,000 payment. Distributor B is flagged 32 packets
+short and billed IGST. `tests/test_benchmark.py` asserts all of it.
+
+## What is built
+
+Everything in the must-have and should-have tiers.
+
+**Must have.** Five roles behind a login, each with its own screens. Product, customer,
+raw-material and BOM masters loaded by a seed script. Mobile order entry and admin
+approval. GST invoice as a PDF. A production run that moves raw and finished stock by
+itself. Planned against actual for both consumption and yield, with variance flagged.
+Stock summary and a stock ledger. Every report exports to CSV.
+
+**Should have.** Purchases and suppliers. Payments, outstanding and ageing. Cost per
+packet with overheads. GST summary in a GSTR-1 shape. Variance alerts past a tolerance.
+An owner's dashboard.
+
+**Not built.** The stretch goals. Orders carry a `client_ref` the handset generates and
+the server treats as idempotent, so offline capture has somewhere to land, but there is
+no service worker yet. `batches` exists in the schema with expiry dates, but nothing
+writes to it. No Tally export, no e-invoice format, no Tamil interface.
+
+## Known gaps
+
+- `docker compose up` is written but has not been run here, because Docker is not
+  installed on the machine this was built on. The local setup above is what has been
+  tested end to end.
+- Partial dispatch is not supported. An invoice dispatches in full or not at all.
+- A credit note reverses a whole invoice, not selected lines.
+- Order numbers and run numbers come from `count(*) + 1`. That is fine for one factory
+  and one billing desk; it would need a sequence if two people billed at once.
+
+## Design note
+
+`docs/design-note.md` covers the data model, how BOM consumption and variance are
+computed, and the costing method.
+
 ## Layout
 
 ```
