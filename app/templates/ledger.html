@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Stock ledger{% endblock %}
+{% block body %}
+<h1>Stock ledger</h1>
+<p class="sub">Every movement, and the document that caused it. This is where stock balances come from.</p>
+
+<div class="card">
+  <form method="get" action="/ledger">
+    <div class="row">
+      <div>
+        <label for="item_id">Item</label>
+        <select id="item_id" name="item_id" onchange="this.form.submit()">
+          <option value="0">Everything</option>
+          {% for i in items %}
+            <option value="{{ i.id }}" {{ 'selected' if i.id == item_id }}>{{ i.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="max-width:170px">
+        <label for="start">From</label>
+        <input id="start" name="start" type="date" value="{{ start }}">
+      </div>
+      <div style="max-width:170px">
+        <label for="end">To</label>
+        <input id="end" name="end" type="date" value="{{ end }}">
+      </div>
+      <div style="flex:0"><button type="submit">Show</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="scroll"><table>
+  <thead><tr><th>Date</th><th>Item</th><th>Movement</th><th class="n">Qty</th>
+             <th class="n">Value</th><th>From</th><th>Entered by</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.moved_on.strftime('%d %b %Y') }}</td>
+      <td>{{ r.item }}</td>
+      <td>{{ r.kind }}</td>
+      <td class="n">{{ r.qty | qty }} {{ r.unit }}</td>
+      <td class="n">{{ r.value }}</td>
+      <td>{{ r.source }}</td>
+      <td class="note">{{ r.entered_by }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="note">No movements in this period.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Production{% endblock %}
+{% block body %}
+<h1>Production</h1>
+<p class="sub">Start a batch, issue material to it, and close it with what came out.</p>
+
+<div class="card">
+  <form method="post" action="/production/new">
+    <div class="row">
+      <div>
+        <label for="recipe">What are we making</label>
+        <select id="recipe" name="recipe" required
+                onchange="const o=this.selectedOptions[0];
+                          this.form.bom_id.value=o.dataset.bom;
+                          this.form.item_id.value=o.dataset.item;">
+          <option value="">Choose a product</option>
+          {% for r in recipes %}
+            <option value="{{ r.bom_id }}-{{ r.item_id }}" data-bom="{{ r.bom_id }}" data-item="{{ r.item_id }}">
+              {{ r.name }} &mdash; {{ (r.output_g / r.pack_weight_g) | round | int }} packets a batch
+            </option>
+          {% endfor %}
+        </select>
+        <input type="hidden" name="bom_id"><input type="hidden" name="item_id">
+      </div>
+      <div style="max-width:120px">
+        <label for="batches">Batches</label>
+        <input id="batches" name="batches" type="number" min="0.1" step="0.1" value="1" required>
+      </div>
+      <div style="flex:0"><button type="submit">Start the run</button></div>
+    </div>
+  </form>
+</div>
+
+<h2>Recent runs</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Run</th><th>Date</th><th>Product</th><th class="n">Expected</th>
+             <th class="n">Made</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr>
+      <td><a href="/production/{{ r.id }}">{{ r.run_no }}</a></td>
+      <td>{{ r.run_date.strftime('%d %b %Y') }}</td>
+      <td>{{ r.product }}</td>
+      <td class="n">{{ r.expected_qty | qty }}</td>
+      <td class="n">{{ r.good_qty | qty if r.good_qty else '&mdash;' | safe }}</td>
+      <td><span class="pill {{ 'ok' if r.status == 'completed' else 'warn' }}">{{ r.status }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="note">No runs yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>What is on the shelf</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th>Kind</th><th class="n">Balance</th></tr></thead>
+  <tbody>
+  {% for s in stock %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td class="note">{{ s.kind }}</td>
+      <td class="n">{{ s.qty | in_unit(s.base_uom) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

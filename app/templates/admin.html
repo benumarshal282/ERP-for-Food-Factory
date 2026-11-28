@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Billing desk{% endblock %}
+{% block body %}
+<h1>Billing desk</h1>
+<p class="sub">Orders in from the field, invoices raised, money still out.</p>
+
+<h2>Waiting to be checked</h2>
+{% if waiting %}
+<div class="scroll"><table>
+  <thead><tr><th>Order</th><th>Customer</th><th>Salesman</th><th>Taken</th><th class="n">Value</th><th></th></tr></thead>
+  <tbody>
+  {% for o in waiting %}
+    <tr>
+      <td>{{ o.order_no }}</td>
+      <td>{{ o.customer }} <span class="note">({{ o.state_code }})</span></td>
+      <td>{{ o.salesman }}</td>
+      <td>{{ o.ordered_at.strftime('%d %b, %H:%M') }}</td>
+      <td class="n">{{ o.value_paise | rupees }}</td>
+      <td><a class="btn plain" href="/admin/orders/{{ o.id }}">Check</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="note">Nothing waiting.</p>
+{% endif %}
+
+<h2>Recent invoices</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="n">Total</th><th>Dispatch</th></tr></thead>
+  <tbody>
+  {% for i in invoices %}
+    <tr>
+      <td><a href="/admin/invoices/{{ i.id }}">{{ i.invoice_no }}</a></td>
+      <td>{{ i.invoice_date.strftime('%d %b %Y') }}</td>
+      <td>{{ i.customer }}</td>
+      <td class="n">{{ i.total_paise | rupees }}</td>
+      <td>{% if i.dispatched %}<span class="pill ok">sent</span>{% else %}<span class="pill warn">not sent</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="note">No invoices yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Money outstanding</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Customer</th><th>Invoice</th><th>Date</th><th class="n">Days</th><th class="n">Still due</th></tr></thead>
+  <tbody>
+  {% for d in due %}
+    <tr>
+      <td>{{ d.customer }}</td>
+      <td>{{ d.invoice_no }}</td>
+      <td>{{ d.invoice_date.strftime('%d %b %Y') }}</td>
+      <td class="n">{{ d.age_days }}</td>
+      <td class="n">{{ d.outstanding_paise | rupees }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="note">Nothing outstanding.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

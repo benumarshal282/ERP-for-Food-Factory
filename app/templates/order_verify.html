@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ order.order_no }}{% endblock %}
+{% block body %}
+<h1>{{ order.order_no }}</h1>
+<p class="sub">
+  {{ order.customer }} ({{ order.state_code }}){% if order.gstin %}, {{ order.gstin }}{% endif %}.
+  Taken by {{ order.salesman }} on {{ order.ordered_at.strftime('%d %b %Y at %H:%M') }}.
+</p>
+
+{% set short = lines | selectattr('short_by') | list %}
+{% if short %}
+  <div class="err">
+    Not enough stock for {{ short | length }} line{{ 's' if short | length > 1 }}.
+    Cut the quantity back to what is on the shelf, or reject the order.
+  </div>
+{% endif %}
+
+<form method="post" action="/admin/orders/{{ order.id }}/approve">
+  <div class="scroll"><table>
+    <thead>
+      <tr><th>Product</th><th class="n">Ordered</th><th class="n">In stock</th>
+          <th class="n">Short by</th><th class="n">Rate</th><th class="n">Approve</th></tr>
+    </thead>
+    <tbody>
+    {% for l in lines %}
+      <tr>
+        <td>{{ l.name }}</td>
+        <td class="n">{{ l.qty_ordered | qty }}</td>
+        <td class="n">{{ l.in_stock | qty }}</td>
+        <td class="n">{% if l.short_by %}<span class="short">{{ l.short_by | qty }}</span>{% else %}&mdash;{% endif %}</td>
+        <td class="n">{{ l.rate_paise | rupees }}</td>
+        <td class="n">
+          <input type="number" name="approve-{{ l.item_id }}" min="0" step="1"
+                 value="{{ (l.qty_ordered - l.short_by) | qty }}"
+                 aria-label="Quantity to approve for {{ l.name }}">
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  {% if order.status == 'submitted' %}
+    <p style="margin-top:14px">
+      <button type="submit">Approve and raise the invoice</button>
+    </p>
+  {% else %}
+    <p class="note">This order is already {{ order.status }}.</p>
+  {% endif %}
+</form>
+
+{% if order.status == 'submitted' %}
+<div class="card" style="margin-top:20px">
+  <form method="post" action="/admin/orders/{{ order.id }}/reject">
+    <div class="row">
+      <div>
+        <label for="reason">Reject instead, because</label>
+        <input id="reason" name="reason" required placeholder="shop has not cleared old dues">
+      </div>
+      <div style="flex:0">
+        <button class="plain" type="submit">Reject</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

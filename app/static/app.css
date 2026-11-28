@@ -1,0 +1,104 @@
+:root {
+  --ink: #1b1d1f;
+  --muted: #6a7178;
+  --line: #d9d9d2;
+  --page: #f5f5f1;
+  --card: #fff;
+  --accent: #2b5c8a;
+  --warn: #a8540d;
+  --bad: #b23b2e;
+  --good: #3f7a4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header.top {
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+}
+header.top b { font-size: 15px; }
+header.top nav { display: flex; gap: 14px; flex-wrap: wrap; flex: 1; }
+header.top a { color: #cfd6dd; text-decoration: none; }
+header.top a:hover, header.top a.on { color: #fff; }
+header.top .who { color: #99a2aa; font-size: 13px; }
+
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 60px; }
+
+h1 { font-size: 21px; margin: 0 0 4px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 28px 0 8px; }
+p.sub { color: var(--muted); margin: 0 0 18px; }
+
+.card { background: var(--card); border: 1px solid var(--line); padding: 16px; margin-bottom: 16px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+.scroll { overflow-x: auto; border: 1px solid var(--line); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.sum td { font-weight: 600; background: #efefe9; }
+
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+input, select, button { font: inherit; }
+input, select { padding: 7px 9px; border: 1px solid var(--line); background: #fff; width: 100%; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+.row > div { flex: 1; min-width: 140px; }
+
+button, .btn {
+  padding: 8px 16px; border: 1px solid var(--ink); background: var(--ink); color: #fff;
+  cursor: pointer; text-decoration: none; display: inline-block; width: auto;
+}
+button.plain, .btn.plain { background: #fff; color: var(--ink); }
+button:hover { background: #333; }
+button.plain:hover { background: #eee; }
+
+.pill { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); background: #efefe9; white-space: nowrap; }
+.pill.ok { border-color: var(--good); color: var(--good); }
+.pill.warn { border-color: var(--warn); color: var(--warn); }
+.pill.bad { border-color: var(--bad); color: var(--bad); }
+
+.flag { color: var(--bad); font-weight: 600; }
+.short { color: var(--bad); }
+.note { color: var(--muted); font-size: 13px; }
+.err { border-left: 3px solid var(--bad); background: #fdf1ef; padding: 10px 12px; margin-bottom: 16px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); padding: 14px; }
+.tile .big { font-size: 24px; font-variant-numeric: tabular-nums; }
+.tile .cap { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+.login { max-width: 340px; margin: 12vh auto; }
+.login .card { padding: 24px; }
+.login button { width: 100%; margin-top: 8px; }
+.logins { font-size: 13px; color: var(--muted); margin-top: 16px; }
+.logins td { padding: 2px 10px 2px 0; border: 0; }
+.logins table { background: none; }
+
+/* the order screen is used one-handed on a phone */
+.pick { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pick:last-child { border-bottom: 0; }
+.pick .name { font-weight: 500; }
+.pick input { width: 90px; text-align: right; font-size: 17px; padding: 10px; }
+
+@media (max-width: 620px) {
+  main { padding: 14px 12px 50px; }
+  th, td { padding: 7px 8px; }
+  /* title, then the links, then who you are: three tidy lines instead of a ragged wrap */
+  header.top { gap: 6px 14px; }
+  header.top b, header.top nav { flex: 1 1 100%; }
+  header.top .who { font-size: 12px; }
+}

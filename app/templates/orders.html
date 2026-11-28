@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block body %}
+<h1>My orders</h1>
+<p class="sub">Every order you have sent in, and where it has got to.</p>
+
+<a class="btn" href="/orders/new">Take a new order</a>
+
+<h2>Recent</h2>
+{% if orders %}
+<div class="scroll"><table>
+  <thead><tr><th>Order</th><th>Customer</th><th>Taken</th><th>Status</th><th class="n">Value</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td>{{ o.order_no }}</td>
+      <td>{{ o.customer }}</td>
+      <td>{{ o.ordered_at.strftime('%d %b, %H:%M') }}</td>
+      <td><span class="pill {{ 'ok' if o.status in ('invoiced','dispatched') else ('bad' if o.status == 'rejected' else '') }}">{{ o.status }}</span></td>
+      <td class="n">{{ o.value_paise | rupees }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="note">Nothing yet. Take your first order.</p>
+{% endif %}
+
+<h2>My customers</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Customer</th><th>State</th><th class="n">Orders</th><th class="n">Value</th></tr></thead>
+  <tbody>
+  {% for c in customers %}
+    <tr>
+      <td>{{ c.customer }}</td>
+      <td>{{ c.state_code }}</td>
+      <td class="n">{{ c.orders }}</td>
+      <td class="n">{{ c.value_paise | rupees }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

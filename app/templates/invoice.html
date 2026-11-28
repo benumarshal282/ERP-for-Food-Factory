@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.invoice_no }}{% endblock %}
+{% block body %}
+<h1>{{ invoice.invoice_no }}</h1>
+<p class="sub">
+  {{ invoice.customer }}, {{ invoice.address }} ·
+  {{ invoice.invoice_date.strftime('%d %b %Y') }} ·
+  {% if invoice.supply_type == 'intra' %}within Tamil Nadu, CGST and SGST
+  {% else %}to state {{ invoice.place_of_supply }}, IGST{% endif %}
+</p>
+
+<div class="scroll"><table>
+  <thead>
+    <tr><th>Item</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th>
+        <th class="n">Taxable</th><th class="n">CGST</th><th class="n">SGST</th><th class="n">IGST</th></tr>
+  </thead>
+  <tbody>
+  {% for l in lines %}
+    <tr>
+      <td>{{ l.name }}</td>
+      <td>{{ l.hsn }}</td>
+      <td class="n">{{ l.qty | qty }}</td>
+      <td class="n">{{ l.rate_paise | rupees }}</td>
+      <td class="n">{{ l.taxable_paise | rupees }}</td>
+      <td class="n">{{ l.cgst_paise | rupees }}</td>
+      <td class="n">{{ l.sgst_paise | rupees }}</td>
+      <td class="n">{{ l.igst_paise | rupees }}</td>
+    </tr>
+  {% endfor %}
+    <tr class="sum">
+      <td colspan="4">Total</td>
+      <td class="n">{{ invoice.taxable_paise | rupees }}</td>
+      <td class="n">{{ invoice.cgst_paise | rupees }}</td>
+      <td class="n">{{ invoice.sgst_paise | rupees }}</td>
+      <td class="n">{{ invoice.igst_paise | rupees }}</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<div class="card" style="margin-top:16px">
+  <div class="tiles">
+    <div class="tile"><div class="cap">Invoice total</div><div class="big">{{ invoice.total_paise | rupees }}</div></div>
+    <div class="tile"><div class="cap">Our GSTIN</div><div>{{ invoice.company_gstin }}</div></div>
+    <div class="tile"><div class="cap">Their GSTIN</div><div>{{ invoice.customer_gstin or 'not registered' }}</div></div>
+  </div>
+</div>
+
+<p>
+  <a class="btn" href="/admin/invoices/{{ invoice.id }}/pdf">Download the PDF</a>
+  <a class="btn plain" href="/admin">Back to the desk</a>
+</p>
+
+<h2>Dispatch</h2>
+{% if dispatch %}
+  <p>Sent on {{ dispatch.dispatch_date.strftime('%d %b %Y') }}{% if dispatch.vehicle_no %} by {{ dispatch.vehicle_no }}{% endif %}.
+     Stock came off the shelf then.</p>
+{% else %}
+  <div class="card">
+    <form method="post" action="/admin/invoices/{{ invoice.id }}/dispatch">
+      <div class="row">
+        <div>
+          <label for="vehicle_no">Vehicle number, if there is one</label>
+          <input id="vehicle_no" name="vehicle_no" placeholder="TN45AB1234">
+        </div>
+        <div style="flex:0"><button type="submit">Record dispatch</button></div>
+      </div>
+      <p class="note">This is what takes the packets out of finished-goods stock.</p>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

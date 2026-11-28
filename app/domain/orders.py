@@ -152,6 +152,38 @@ def waiting(cur):
     return cur.fetchall()
 
 
+def customer_totals(cur, salesman_id):
+    """What each of this salesman's customers has bought."""
+    cur.execute(
+        """
+        select c.name as customer, c.state_code,
+               count(distinct o.id) as orders,
+               coalesce(sum(l.qty_ordered * l.rate_paise), 0) as value_paise
+        from customers c
+        left join sales_orders o on o.customer_id = c.id and o.salesman_id = %s
+        left join sales_order_lines l on l.order_id = o.id
+        where c.salesman_id = %s
+        group by c.id order by c.name
+        """,
+        (salesman_id, salesman_id),
+    )
+    return cur.fetchall()
+
+
+def detail(cur, order_id):
+    cur.execute(
+        """
+        select o.*, c.name as customer, c.state_code, c.gstin, u.full_name as salesman
+        from sales_orders o
+        join customers c on c.id = o.customer_id
+        join users u on u.id = o.salesman_id
+        where o.id = %s
+        """,
+        (order_id,),
+    )
+    return cur.fetchone()
+
+
 def next_order_no(cur):
     cur.execute("select count(*) + 1 as n from sales_orders")
     return f"ORD-{cur.fetchone()['n']:04d}"

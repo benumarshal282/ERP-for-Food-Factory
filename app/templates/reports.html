@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block body %}
+<h1>{{ titles[name] }}</h1>
+<p class="sub">Every figure here is worked out from the ledger when you ask for it. Nothing is stored twice.</p>
+
+<div class="card">
+  <form method="get" action="/reports">
+    <div class="row">
+      <div>
+        <label for="name">Report</label>
+        <select id="name" name="name" onchange="this.form.submit()">
+          {% for key, title in titles.items() %}
+            <option value="{{ key }}" {{ 'selected' if key == name }}>{{ title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="max-width:170px">
+        <label for="start">From</label>
+        <input id="start" name="start" type="date" value="{{ start }}">
+      </div>
+      <div style="max-width:170px">
+        <label for="end">To</label>
+        <input id="end" name="end" type="date" value="{{ end }}">
+      </div>
+      <div style="flex:0"><button type="submit">Show</button></div>
+      <div style="flex:0">
+        <a class="btn plain" href="/reports/{{ name }}.csv?start={{ start }}&amp;end={{ end }}">Download CSV</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if rows %}
+<div class="scroll"><table>
+  <thead>
+    <tr>{% for column in rows[0].keys() %}
+      <th class="{{ 'n' if rows[0][column].__class__.__name__ in ('int', 'Decimal') }}">
+        {{ column.replace('_', ' ') }}
+      </th>
+    {% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>{% for value in r.values() %}
+      <td class="{{ 'n' if value.__class__.__name__ in ('int', 'Decimal') }}">{{ value if value is not none else '—' }}</td>
+    {% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="note">{{ rows | length }} row{{ 's' if rows | length != 1 }}, {{ start }} to {{ end }}.</p>
+{% else %}
+<p class="note">Nothing in this period.</p>
+{% endif %}
+{% endblock %}

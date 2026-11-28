@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block body %}
+<h1>Payments</h1>
+<p class="sub">Money in. It settles the oldest unpaid invoice first.</p>
+
+<div class="card">
+  <form method="post" action="/admin/payments">
+    <div class="row">
+      <div>
+        <label for="customer_id">From</label>
+        <select id="customer_id" name="customer_id" required>
+          {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="max-width:150px">
+        <label for="amount">Rupees</label>
+        <input id="amount" name="amount" type="number" step="0.01" min="0.01" required>
+      </div>
+      <div style="max-width:130px">
+        <label for="mode">How</label>
+        <select id="mode" name="mode">
+          <option value="upi">UPI</option><option value="cash">Cash</option>
+          <option value="bank">Bank</option><option value="cheque">Cheque</option>
+        </select>
+      </div>
+      <div><label for="reference">Reference</label><input id="reference" name="reference"></div>
+      <div style="flex:0"><button type="submit">Record</button></div>
+    </div>
+  </form>
+</div>
+
+<h2>Still owed</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Customer</th><th>Invoice</th><th>Date</th><th class="n">Days</th>
+             <th class="n">Invoiced</th><th class="n">Still due</th></tr></thead>
+  <tbody>
+  {% for d in due %}
+    <tr>
+      <td>{{ d.customer }}</td>
+      <td>{{ d.invoice_no }}</td>
+      <td>{{ d.invoice_date.strftime('%d %b %Y') }}</td>
+      <td class="n">{{ d.age_days }}</td>
+      <td class="n">{{ d.total_paise | rupees }}</td>
+      <td class="n">{{ d.outstanding_paise | rupees }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="note">Everyone has paid up.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

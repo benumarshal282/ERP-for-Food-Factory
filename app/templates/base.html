@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Anbu Snacks{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if user %}
+<header class="top">
+  <b>Anbu Snacks</b>
+  <nav>
+    {% if user.role == 'salesman' %}
+      <a href="/orders">My orders</a>
+      <a href="/orders/new">New order</a>
+    {% elif user.role == 'admin' %}
+      <a href="/admin">Orders &amp; invoices</a>
+      <a href="/admin/payments">Payments</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Summary</a>
+    {% elif user.role == 'production' %}
+      <a href="/production">Production</a>
+      <a href="/purchases">Purchases</a>
+    {% elif user.role == 'auditor' %}
+      <a href="/reports">Reports</a>
+      <a href="/ledger">Stock ledger</a>
+    {% else %}
+      <a href="/dashboard">Summary</a>
+      <a href="/reports">Reports</a>
+      <a href="/ledger">Stock ledger</a>
+    {% endif %}
+  </nav>
+  <span class="who">{{ user.full_name }}, {{ user.role }}</span>
+  <a href="/logout">Sign out</a>
+</header>
+{% endif %}
+<main>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

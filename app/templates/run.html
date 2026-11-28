@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ run.run_no }}{% endblock %}
+{% block body %}
+<h1>{{ run.run_no }}</h1>
+<p class="sub">
+  {{ run.product }} · {{ run.batches | qty }} batch{{ 'es' if run.batches != 1 }} ·
+  {{ run.run_date.strftime('%d %b %Y') }} ·
+  <span class="pill {{ 'ok' if run.status == 'completed' else 'warn' }}">{{ run.status }}</span>
+</p>
+
+<h2>Recipe against what we actually used</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Material</th><th class="n">Recipe says</th><th class="n">Issued</th>
+             <th class="n">Wasted</th><th class="n">Difference</th></tr></thead>
+  <tbody>
+  {% set diffs = {} %}
+  {% for v in variance %}{% if v.line == 'material' %}{% set _ = diffs.update({v.name: v}) %}{% endif %}{% endfor %}
+  {% for m in materials %}
+    {% set v = diffs.get(m.name) %}
+    <tr>
+      <td>{{ m.name }}</td>
+      <td class="n">{{ m.planned_qty | in_unit(m.base_uom) }}</td>
+      <td class="n">{{ m.issued_qty | in_unit(m.base_uom) }}</td>
+      <td class="n">{{ m.scrap_qty | in_unit(m.base_uom) if m.scrap_qty else '—' }}</td>
+      <td class="n {{ 'flag' if v and v.flagged }}">
+        {% if v and v.variance_pct is not none %}{{ v.variance_pct }}%{% else %}&mdash;{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="note">Nothing issued yet.</td></tr>
+  {% endfor %}
+  {% for v in variance %}{% if v.line == 'yield' %}
+    <tr class="sum">
+      <td>Yield: packets out</td>
+      <td class="n">{{ v.planned | qty }}</td>
+      <td class="n">{{ v.actual | qty }}</td>
+      <td class="n">&mdash;</td>
+      <td class="n {{ 'flag' if v.flagged }}">{{ v.variance_pct }}%</td>
+    </tr>
+  {% endif %}{% endfor %}
+  </tbody>
+</table></div>
+<p class="note">Anything more than 3% out of line is flagged in red.</p>
+
+{% if run.status == 'open' %}
+  <h2>Issue material</h2>
+  <div class="card">
+    <form method="post" action="/production/{{ run.id }}/issue">
+      <div class="row">
+        <div>
+          <label for="item_id">Material</label>
+          <select id="item_id" name="item_id" required>
+            {% for s in stock %}
+              <option value="{{ s.item_id }}">{{ s.name }} ({{ s.qty | in_unit(s.base_uom) }} left)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="max-width:120px">
+          <label for="qty">Quantity</label>
+          <input id="qty" name="qty" type="number" step="0.001" min="0.001" required>
+        </div>
+        <div style="max-width:110px">
+          <label for="uom">Unit</label>
+          <select id="uom" name="uom">
+            <option value="kg">kg</option><option value="g">g</option>
+            <option value="l">litre</option><option value="ml">ml</option>
+            <option value="pc">pieces</option>
+          </select>
+        </div>
+        <div style="flex:0"><button type="submit">Issue</button></div>
+      </div>
+    </form>
+  </div>
+
+  <h2>Close the run</h2>
+  <div class="card">
+    <form method="post" action="/production/{{ run.id }}/complete">
+      <div class="row">
+        <div style="max-width:170px">
+          <label for="good_qty">Good packets</label>
+          <input id="good_qty" name="good_qty" type="number" min="0" step="1" required>
+        </div>
+        {% for p in packaging %}
+          <div style="max-width:150px">
+            <label for="used-{{ p.id }}">{{ p.name }} used</label>
+            <input id="used-{{ p.id }}" name="used-{{ p.id }}" type="number" min="0" step="1" value="0">
+          </div>
+          <div style="max-width:150px">
+            <label for="damaged-{{ p.id }}">{{ p.name }} damaged</label>
+            <input id="damaged-{{ p.id }}" name="damaged-{{ p.id }}" type="number" min="0" step="1" value="0">
+          </div>
+        {% endfor %}
+      </div>
+      <button type="submit">Close the run</button>
+      <p class="note">Closing puts the packets into stock and takes the packaging out. It cannot be undone.</p>
+    </form>
+  </div>
+{% endif %}
+
+<h2>Costs</h2>
+<div class="card">
+  <form method="post" action="/production/{{ run.id }}/overhead">
+    <div class="row">
+      <div style="max-width:150px">
+        <label for="kind">Overhead</label>
+        <select id="kind" name="kind">
+          <option value="labour">Labour</option><option value="power">Power</option>
+          <option value="gas">Gas</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div style="max-width:150px">
+        <label for="amount">Rupees</label>
+        <input id="amount" name="amount" type="number" step="0.01" min="0" required>
+      </div>
+      <div><label for="note">Note</label><input id="note" name="note"></div>
+      <div style="flex:0"><button class="plain" type="submit">Add</button></div>
+    </div>
+  </form>
+
+  {% if overheads %}
+    <table style="margin-top:10px">
+      <tbody>
+      {% for o in overheads %}
+        <tr><td>{{ o.kind }}{% if o.note %} <span class="note">{{ o.note }}</span>{% endif %}</td>
+            <td class="n">{{ o.amount_paise | rupees }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+
+{% if cost %}
+<div class="tiles">
+  <div class="tile"><div class="cap">Material</div><div class="big">{{ cost.material_paise | rupees }}</div></div>
+  <div class="tile"><div class="cap">Overheads</div><div class="big">{{ cost.overhead_paise | rupees }}</div></div>
+  <div class="tile"><div class="cap">Packets made</div><div class="big">{{ cost.good_qty | qty }}</div></div>
+  <div class="tile"><div class="cap">Cost a packet</div><div class="big">{{ cost.per_packet_paise | rupees }}</div></div>
+</div>
+<p class="note">
+  Material is valued at weighted average. Both material and overheads are divided over the
+  packets that came out good, so the wastage is paid for by what we can sell.
+</p>
+{% endif %}
+{% endblock %}

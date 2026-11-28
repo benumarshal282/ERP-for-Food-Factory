@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Summary{% endblock %}
+{% block body %}
+<h1>Today</h1>
+<p class="sub">Orders in, stock on hand, anything that needs looking at.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="cap">Orders today</div><div class="big">{{ todays.orders }}</div></div>
+  <div class="tile"><div class="cap">Worth</div><div class="big">{{ todays.value | rupees }}</div></div>
+  <div class="tile"><div class="cap">Outstanding</div><div class="big">{{ owed | rupees }}</div></div>
+  <div class="tile">
+    <div class="cap">Variance alerts</div>
+    <div class="big {{ 'flag' if alerts }}">{{ alerts | length }}</div>
+  </div>
+</div>
+
+{% if alerts %}
+<h2>Runs worth a look</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Run</th><th>What</th><th>Measure</th><th class="n">Out by</th></tr></thead>
+  <tbody>
+  {% for a in alerts %}
+    <tr>
+      <td>{{ a.run_no }}</td>
+      <td>{{ a.item }}</td>
+      <td class="note">{{ 'packets out' if a.line == 'yield' else 'material used' }}</td>
+      <td class="n flag">{{ a.variance_pct }}%</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+
+<h2>Stock</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th>Kind</th><th class="n">Balance</th></tr></thead>
+  <tbody>
+  {% for s in stock %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td class="note">{{ s.kind }}</td>
+      <td class="n">{{ s.qty | in_unit(s.base_uom) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+{% if costs %}
+<h2>What a packet costs to make</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Product</th><th class="n">Material a packet</th><th class="n">Sells for</th><th class="n">Margin</th></tr></thead>
+  <tbody>
+  {% for c in costs if c.material_paise %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td class="n">{{ c.material_paise | round | int | rupees }}</td>
+      <td class="n">{{ c.sale_price_paise | rupees }}</td>
+      <td class="n">
+        {{ ((c.sale_price_paise - c.material_paise) * 100 / c.sale_price_paise) | round(1) }}%
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="note">Material only. Open a run to see it with labour and power added in.</p>
+{% endif %}
+
+<h2>Money owed</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Customer</th><th>Invoice</th><th class="n">Days</th><th class="n">Still due</th></tr></thead>
+  <tbody>
+  {% for d in due %}
+    <tr>
+      <td>{{ d.customer }}</td>
+      <td>{{ d.invoice_no }}</td>
+      <td class="n {{ 'flag' if d.age_days > 60 }}">{{ d.age_days }}</td>
+      <td class="n">{{ d.outstanding_paise | rupees }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="note">Nothing outstanding.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

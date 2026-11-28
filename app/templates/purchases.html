@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Purchases{% endblock %}
+{% block body %}
+<h1>Purchases</h1>
+<p class="sub">Material coming in. These rates are what everything downstream costs.</p>
+
+<div class="card">
+  <form method="post" action="/purchases">
+    <div class="row">
+      <div>
+        <label for="supplier_id">Supplier</label>
+        <select id="supplier_id" name="supplier_id" required>
+          {% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="max-width:150px">
+        <label for="bill_no">Bill number</label>
+        <input id="bill_no" name="bill_no" required>
+      </div>
+      <div>
+        <label for="item_id">Item</label>
+        <select id="item_id" name="item_id" required>
+          {% for i in items %}<option value="{{ i.id }}">{{ i.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="max-width:110px">
+        <label for="qty">Quantity</label>
+        <input id="qty" name="qty" type="number" step="0.001" min="0.001" required>
+      </div>
+      <div style="max-width:100px">
+        <label for="uom">Unit</label>
+        <select id="uom" name="uom">
+          <option value="kg">kg</option><option value="g">g</option>
+          <option value="l">litre</option><option value="ml">ml</option>
+          <option value="pc">pieces</option>
+        </select>
+      </div>
+      <div style="max-width:120px">
+        <label for="rate">Rate, rupees</label>
+        <input id="rate" name="rate" type="number" step="0.01" min="0" required>
+      </div>
+      <div style="flex:0"><button type="submit">Record</button></div>
+    </div>
+  </form>
+</div>
+
+<h2>Recent bills</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Date</th><th>Bill</th><th>Supplier</th><th>Item</th>
+             <th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>
+  <tbody>
+  {% for p in recent %}
+    <tr>
+      <td>{{ p.bill_date.strftime('%d %b %Y') }}</td>
+      <td>{{ p.bill_no }}</td>
+      <td>{{ p.supplier }}</td>
+      <td>{{ p.item }}</td>
+      <td class="n">{{ p.qty | qty }} {{ p.uom_code }}</td>
+      <td class="n">{{ p.rate_paise | rupees }}</td>
+      <td class="n">{{ p.amount_paise | rupees }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="note">Nothing bought yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Current stock</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th>Kind</th><th class="n">Balance</th><th class="n">Value</th></tr></thead>
+  <tbody>
+  {% for s in stock %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td class="note">{{ s.kind }}</td>
+      <td class="n">{{ s.qty | in_unit(s.base_uom) }}</td>
+      <td class="n">{{ s.value_paise | rupees }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

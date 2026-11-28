@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <h1>Anbu Snacks</h1>
+  <p class="sub">Orders, production and accounts.</p>
+
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+  <div class="card">
+    <form method="post" action="/login">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" autofocus required>
+      <label for="password" style="margin-top:12px">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+
+  <div class="logins">
+    Demo logins, password <b>demo1234</b>:
+    <table>
+      <tr><td>ravi</td><td>salesman</td></tr>
+      <tr><td>admin</td><td>billing desk</td></tr>
+      <tr><td>kumar</td><td>production</td></tr>
+      <tr><td>auditor</td><td>read-only</td></tr>
+      <tr><td>owner</td><td>summary</td></tr>
+    </table>
+  </div>
+</div>
+{% endblock %}

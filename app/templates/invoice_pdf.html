@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ invoice.invoice_no }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font: 10.5pt/1.45 "DejaVu Sans", sans-serif; color: #111; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  .muted { color: #555; }
+  .head { display: flex; justify-content: space-between; gap: 10mm;
+          border-bottom: 1pt solid #111; padding-bottom: 4mm; margin-bottom: 5mm; }
+  .to { margin-bottom: 5mm; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+  th, td { padding: 2mm 2.5mm; border-bottom: 0.4pt solid #bbb; text-align: left; }
+  th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .4pt; border-bottom: 0.8pt solid #111; }
+  .n { text-align: right; }
+  tr.sum td { font-weight: bold; border-top: 0.8pt solid #111; border-bottom: none; }
+  .foot { display: flex; justify-content: space-between; margin-top: 12mm; font-size: 9pt; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>{{ invoice.company }}</h1>
+      <div class="muted">GSTIN {{ invoice.company_gstin }}<br>Tiruchirappalli, Tamil Nadu</div>
+    </div>
+    <div class="n">
+      <b>Tax invoice</b><br>
+      {{ invoice.invoice_no }}<br>
+      <span class="muted">{{ invoice.invoice_date.strftime('%d %b %Y') }}</span>
+    </div>
+  </div>
+
+  <div class="to">
+    <b>Billed to</b><br>
+    {{ invoice.customer }}<br>
+    {{ invoice.address }}<br>
+    <span class="muted">
+      GSTIN {{ invoice.customer_gstin or 'not registered' }} ·
+      Place of supply: {{ invoice.place_of_supply }}
+    </span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th>
+        <th class="n">Taxable</th>
+        {% if invoice.supply_type == 'intra' %}<th class="n">CGST</th><th class="n">SGST</th>
+        {% else %}<th class="n">IGST</th>{% endif %}
+        <th class="n">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for l in lines %}
+      <tr>
+        <td>{{ l.name }}</td>
+        <td>{{ l.hsn }}</td>
+        <td class="n">{{ l.qty | qty }}</td>
+        <td class="n">{{ l.rate_paise | rupees }}</td>
+        <td class="n">{{ l.taxable_paise | rupees }}</td>
+        {% if invoice.supply_type == 'intra' %}
+          <td class="n">{{ l.cgst_paise | rupees }}</td>
+          <td class="n">{{ l.sgst_paise | rupees }}</td>
+        {% else %}
+          <td class="n">{{ l.igst_paise | rupees }}</td>
+        {% endif %}
+        <td class="n">{{ (l.taxable_paise + l.cgst_paise + l.sgst_paise + l.igst_paise) | rupees }}</td>
+      </tr>
+    {% endfor %}
+      <tr class="sum">
+        <td colspan="4">Total</td>
+        <td class="n">{{ invoice.taxable_paise | rupees }}</td>
+        {% if invoice.supply_type == 'intra' %}
+          <td class="n">{{ invoice.cgst_paise | rupees }}</td>
+          <td class="n">{{ invoice.sgst_paise | rupees }}</td>
+        {% else %}
+          <td class="n">{{ invoice.igst_paise | rupees }}</td>
+        {% endif %}
+        <td class="n">{{ invoice.total_paise | rupees }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    <div class="muted">Goods once sold are not taken back unless damaged in transit.</div>
+    <div>For {{ invoice.company }}<br><br><br>Authorised signatory</div>
+  </div>
+</body>
+</html>

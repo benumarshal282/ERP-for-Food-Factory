@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}New order{% endblock %}
+{% block body %}
+<h1>New order</h1>
+<p class="sub">Pick the shop, put in the packets, send it.</p>
+
+<form method="post" action="/orders/new">
+  <input type="hidden" name="client_ref" value="{{ client_ref }}">
+
+  <div class="card">
+    <label for="customer_id">Customer</label>
+    <select id="customer_id" name="customer_id" required>
+      <option value="">Choose a shop</option>
+      {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }} ({{ c.kind }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="card">
+    {% for p in products %}
+      <div class="pick">
+        <div>
+          <div class="name">{{ p.name }}</div>
+          <div class="note">
+            Rs {{ p.sale_price_paise | rupees }} each ·
+            {% if p.in_stock > 0 %}{{ p.in_stock | qty }} in stock{% else %}<span class="short">out of stock</span>{% endif %}
+          </div>
+        </div>
+        <input type="number" name="qty-{{ p.id }}" min="0" step="1" inputmode="numeric"
+               placeholder="0" aria-label="Packets of {{ p.name }}">
+      </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit">Send to the factory</button>
+  <a class="btn plain" href="/orders">Cancel</a>
+</form>
+
+<p class="note" style="margin-top:14px">
+  Stock shown is what the factory had a moment ago. The desk checks it again before billing.
+</p>
+{% endblock %}
