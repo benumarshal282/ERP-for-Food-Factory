@@ -70,6 +70,26 @@ def masters(cur):
 
 
 @pytest.fixture
+def seeded(db, cur):
+    """The real section 5 master data, rolled back after the test."""
+    from app import seed
+
+    seed.load(db)
+
+    ids = {}
+    for table, key in [("items", "code"), ("users", "username"),
+                       ("customers", "code"), ("suppliers", "name")]:
+        cur.execute(f"select {key} as k, id from {table}")
+        ids.update({row["k"]: row["id"] for row in cur.fetchall()})
+
+    cur.execute("select id from boms")
+    ids["bom"] = cur.fetchone()["id"]
+    cur.execute("select id from products")
+    ids["product"] = cur.fetchone()["id"]
+    return ids
+
+
+@pytest.fixture
 def purchase_line(cur, masters):
     """Makes a supplier bill line so a PURCHASE movement has something to point at."""
     cur.execute("insert into suppliers (name) values ('Local Mill') returning id")

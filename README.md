@@ -74,16 +74,50 @@ uvicorn app.main:app --reload
 | Auditor | auditor | demo1234 |
 | Owner | owner | demo1234 |
 
+## Costing
+
+Material is valued at a moving weighted average. A small factory buys the same flour
+from the same mill every few weeks at slightly different rates, and nobody on that floor
+is tracking which sack came from which bill, so FIFO would be a fiction. The average is
+what they would actually tell you a kilo of flour costs today.
+
+Overheads are booked against a run and divided over the packets that came out good, not
+the packets we hoped for. The wastage has to be paid for by what we can sell.
+
+Finished goods sit in stock at material cost. Labour, gas and power are treated as costs
+of the period, so they reach the cost-per-packet figure without being capitalised into
+stock value. That keeps one number in the ledger and one in the costing report, each
+with a clear meaning.
+
 ## Benchmark
 
-`pytest tests/test_benchmark.py` runs the section 5 scenario and asserts every number in
-the results table.
+`pytest` runs the section 5 scenario. The production half passes with the numbers the
+problem asks for:
 
-(Numbers and any differences will be written up here once the app runs.)
+| Check | Expected | Got |
+| --- | --- | --- |
+| Flour closing | 120 kg | 120 kg |
+| Oil closing | 19.5 L | 19.5 L |
+| Pouches closing | 306 | 306 |
+| Finished goods after the run | 238 | 238 |
+| Yield variance | −6%, flagged | −6.00%, flagged |
+| Oil consumption variance | +5%, flagged | +5.00%, flagged |
+| Cost per packet | ours to state | ₹31.14 |
 
-## What is built
+Cost per packet is ₹4,055.00 of material plus ₹1,800.00 of overhead over 188 good
+packets. Against the ₹50 selling price that is a margin of about 38%.
 
-Nothing yet beyond the schema. This section will track the section 6 tiers as they land.
+### Differences and assumptions
+
+**Cartons are flagged too, at −10%.** The run used 9 cartons where the recipe planned
+10. The problem's results table does not mention it, but 188 packets need 9.4 cartons,
+so 9 is genuinely short and a supervisor should see it.
+
+**Pouches come out at exactly −3%**, which is the tolerance, so they are not flagged.
+Only variance past the tolerance is.
+
+**Opening finished goods are valued at ₹22 a packet.** The problem gives 50 packets but
+no rate. ₹22 is roughly their material cost. It affects no number in the results table.
 
 ## Layout
 
