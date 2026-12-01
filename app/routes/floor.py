@@ -5,8 +5,8 @@ from datetime import date
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 
-from app.domain import ledger, production, purchasing
-from app.web import get_db, only, page
+from app.domain import production, purchasing
+from app.web import get_db, only, page, to_paise
 
 router = APIRouter()
 floor = only("production")
@@ -103,8 +103,7 @@ async def complete(request: Request, run_id: int, user=Depends(floor),
 @router.post("/production/{run_id}/overhead")
 def overhead(run_id: int, kind: str = Form(), amount: str = Form(), note: str = Form(""),
              user=Depends(floor), conn=Depends(get_db)):
-    production.add_overhead(conn.cursor(), run_id, kind,
-                            ledger.to_paise(float(amount) * 100), note or None)
+    production.add_overhead(conn.cursor(), run_id, kind, to_paise(amount), note or None)
     return RedirectResponse(f"/production/{run_id}", status_code=303)
 
 
@@ -139,7 +138,7 @@ def record_purchase(supplier_id: int = Form(), bill_no: str = Form(),
                     rate: str = Form(), user=Depends(floor), conn=Depends(get_db)):
     purchasing.record(
         conn.cursor(), supplier_id, bill_no, date.today(),
-        [(item_id, qty, uom, ledger.to_paise(float(rate) * 100))], user["id"],
+        [(item_id, qty, uom, to_paise(rate))], user["id"],
     )
     return RedirectResponse("/purchases", status_code=303)
 

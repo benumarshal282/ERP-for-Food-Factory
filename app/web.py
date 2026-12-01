@@ -7,6 +7,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 
 from app import auth, db
+from app.domain import ledger
 
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -34,9 +35,13 @@ def current_user(request: Request, conn=Depends(get_db)):
     if not user_id:
         raise NeedsLogin()
 
-    user = auth.load(conn.cursor(), user_id)
+    cur = conn.cursor()
+    user = auth.load(cur, user_id)
     if not user:
         raise NeedsLogin()
+
+    # the audit triggers in the database read this to know who made the change
+    cur.execute("select set_config('app.user_id', %s, true)", (str(user["id"]),))
     return user
 
 
@@ -54,6 +59,11 @@ def page(request, template, user, **context):
     return templates.TemplateResponse(
         request, template, {"user": user, **context}
     )
+
+
+def to_paise(rupees_text):
+    """What someone typed in a rupees box, as whole paise. Decimal, never float."""
+    return ledger.to_paise(Decimal(rupees_text) * 100)
 
 
 def rupees(paise):

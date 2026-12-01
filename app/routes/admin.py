@@ -5,9 +5,9 @@ from datetime import date
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse, Response
 
-from app.domain import billing, ledger, orders
+from app.domain import billing, orders
 from app.invoice_pdf import render
-from app.web import get_db, only, page
+from app.web import get_db, only, page, to_paise
 
 router = APIRouter()
 desk = only("admin")
@@ -102,7 +102,7 @@ def payments(request: Request, user=Depends(desk), conn=Depends(get_db)):
 @router.post("/admin/payments")
 def take_payment(customer_id: int = Form(), amount: str = Form(), mode: str = Form(),
                  reference: str = Form(""), user=Depends(desk), conn=Depends(get_db)):
-    paise = ledger.to_paise(float(amount) * 100)
+    paise = to_paise(amount)
     billing.record_payment(conn.cursor(), customer_id, paise, date.today(), mode,
                            user["id"], reference or None)
     return RedirectResponse("/admin/payments", status_code=303)
