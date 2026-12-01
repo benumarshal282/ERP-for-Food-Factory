@@ -6,7 +6,7 @@ from app import auth
 from app.routes import admin, books, floor, selling
 from app.web import HERE, HOME, NeedsLogin, current_user, get_db, templates
 
-app = FastAPI(title="Order to Audit")
+app = FastAPI(title="ERP for Food Factory")
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 
 app.include_router(selling.router)

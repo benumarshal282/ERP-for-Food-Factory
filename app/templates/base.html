@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Anbu Snacks{% endblock %}</title>
+<title>{% block title %}{% endblock %} | ERP for Food Factory</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 {% if user %}
 <header class="top">
-  <b>Anbu Snacks</b>
+  <b>ERP for Food Factory</b>
   <nav>
     {% if user.role == 'salesman' %}
       <a href="/orders">My orders</a>

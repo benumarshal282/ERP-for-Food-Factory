@@ -1,4 +1,4 @@
-# Order-to-Audit System
+# ERP for Food Factory
 
 A small ERP for a packaged snacks factory. A salesman takes an order on his phone, the
 admin turns it into a GST invoice, the production floor logs runs against a recipe, and
