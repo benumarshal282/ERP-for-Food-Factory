@@ -171,6 +171,21 @@ def test_a_resent_offline_order_is_not_duplicated(cur, factory):
     assert first == again
 
 
+def test_a_salesman_cannot_order_for_another_salesmans_customer(cur, factory):
+    """Ravi looks after Retailer A. Distributor B is Suresh's."""
+    ids = factory
+    with pytest.raises(ValueError, match="not on your list"):
+        orders.submit(cur, ids["ravi"], ids["DIS-B"], [(ids["MUR200"], 5)],
+                      uuid4(), "2026-04-05 08:00")
+
+    cur.execute("select count(*) as n from sales_orders")
+    assert cur.fetchone()["n"] == 0
+
+    # and his own customer still works
+    assert orders.submit(cur, ids["ravi"], ids["RET-A"], [(ids["MUR200"], 5)],
+                         uuid4(), "2026-04-05 08:00")
+
+
 def test_a_wrong_invoice_is_credited_not_deleted(cur, factory, retailer_a):
     ids = factory
     billing.cancel(cur, retailer_a, "wrong customer", ids["admin"], "2026-04-06")

@@ -15,6 +15,14 @@ def submit(cur, salesman_id, customer_id, lines, client_ref, ordered_at):
     client_ref is made on the handset. If a weak network makes it send the same order
     twice we hand back the one we already have instead of writing it again.
     """
+    # a salesman can only book orders for the shops on his own list
+    cur.execute(
+        "select 1 from customers where id = %s and salesman_id = %s and is_active",
+        (customer_id, salesman_id),
+    )
+    if cur.fetchone() is None:
+        raise ValueError("that customer is not on your list")
+
     cur.execute("select id from sales_orders where client_ref = %s", (client_ref,))
     already = cur.fetchone()
     if already:

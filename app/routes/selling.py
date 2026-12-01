@@ -46,15 +46,28 @@ async def place_order(request: Request, user=Depends(salesman), conn=Depends(get
             if wanted > 0:
                 lines.append((int(field.removeprefix("qty-")), wanted))
 
-    if not lines or not form.get("customer_id"):
+    client_ref = form.get("client_ref") or str(uuid4())
+
+    try:
+        customer_id = int(form.get("customer_id", ""))
+    except ValueError:
+        customer_id = None
+
+    error = None
+    if customer_id is None or not lines:
+        error = "Pick a customer and at least one product."
+    else:
+        try:
+            orders.submit(cur, user["id"], customer_id, lines, client_ref, datetime.now())
+        except ValueError as problem:
+            error = f"Could not send the order: {problem}."
+
+    if error:
         return page(request, "order_new.html", user,
                     customers=my_customers(cur, user["id"]),
                     products=sellable(cur),
-                    client_ref=form.get("client_ref") or str(uuid4()),
-                    error="Pick a customer and at least one product.")
-
-    orders.submit(cur, user["id"], int(form["customer_id"]), lines,
-                  form.get("client_ref") or str(uuid4()), datetime.now())
+                    client_ref=client_ref,
+                    error=error)
     return RedirectResponse("/orders", status_code=303)
 
 
